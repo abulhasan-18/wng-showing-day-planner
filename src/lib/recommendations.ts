@@ -402,6 +402,7 @@ export function buildPlannerSchedule(
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       if (a.precipProb !== b.precipProb) return a.precipProb - b.precipProb;
+      if (a.cloudCover !== b.cloudCover) return a.cloudCover - b.cloudCover;
       if (a.date !== b.date) return a.date.localeCompare(b.date);
       return a.startHour - b.startHour;
     });
