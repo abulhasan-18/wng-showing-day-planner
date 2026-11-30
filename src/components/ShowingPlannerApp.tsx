@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DEFAULT_CITY_SLUG, GTA_CITIES } from "@/lib/cities";
 import { TIME_SLOTS } from "@/lib/recommendations";
-import { getTorontoNowParts } from "@/lib/toronto-time";
+import { getTorontoNowParts, type TorontoNowParts } from "@/lib/toronto-time";
 import type {
   CityPlannerResponse,
   CitySlug,
@@ -38,7 +38,7 @@ function ratingLabel(rating: ShowingRating): string {
 }
 
 export function ShowingPlannerApp() {
-  const initialToronto = useMemo(() => getTorontoNowParts(), []);
+  const [clientToronto, setClientToronto] = useState<TorontoNowParts | null>(null);
 
   const [selectedCity, setSelectedCity] = useState<CitySlug>(DEFAULT_CITY_SLUG);
   const [planner, setPlanner] = useState<CityPlannerResponse | null>(null);
@@ -58,7 +58,7 @@ export function ShowingPlannerApp() {
   // Booking form state
   const [formCity, setFormCity] = useState<CitySlug>(DEFAULT_CITY_SLUG);
   const [formAddress, setFormAddress] = useState<string>("");
-  const [formDate, setFormDate] = useState<string>(initialToronto.dateStr);
+  const [formDate, setFormDate] = useState<string>("");
   const [formSlot, setFormSlot] = useState<TimeSlotId>("12_14");
   const [formAgent, setFormAgent] = useState<string>("");
   const [formSubmitting, setFormSubmitting] = useState<boolean>(false);
@@ -136,6 +136,12 @@ export function ShowingPlannerApp() {
     } finally {
       setShowingsLoading(false);
     }
+  }, []);
+
+  useEffect(() => {
+    const nowParts = getTorontoNowParts();
+    setClientToronto(nowParts);
+    setFormDate((prev) => prev || nowParts.dateStr);
   }, []);
 
   useEffect(() => {
@@ -246,9 +252,9 @@ export function ShowingPlannerApp() {
     }
   };
 
-  const todayDateStr = planner?.torontoNow.dateStr ?? initialToronto.dateStr;
-  const maxDateStr = addDaysToIsoDate(todayDateStr, 6);
-  const tomorrowDateStr = addDaysToIsoDate(todayDateStr, 1);
+  const todayDateStr = planner?.torontoNow.dateStr ?? clientToronto?.dateStr ?? "";
+  const maxDateStr = todayDateStr ? addDaysToIsoDate(todayDateStr, 6) : "";
+  const tomorrowDateStr = todayDateStr ? addDaysToIsoDate(todayDateStr, 1) : "";
 
   const filteredSlots = useMemo(() => {
     if (!planner) return [];
@@ -306,7 +312,11 @@ export function ShowingPlannerApp() {
 
           <div className="header-meta">
             <span className="time-pill" title="Current local time in Toronto">
-              Toronto · {planner?.torontoNow.timeLabel ?? initialToronto.timeLabel} ET
+              {planner?.torontoNow.timeLabel
+                ? `Toronto · ${planner.torontoNow.timeLabel} ET`
+                : clientToronto?.timeLabel
+                ? `Toronto · ${clientToronto.timeLabel} ET`
+                : "Toronto · ET"}
             </span>
             {planner && (
               <button
@@ -744,8 +754,8 @@ export function ShowingPlannerApp() {
                     id="showing-date"
                     type="date"
                     value={formDate}
-                    min={todayDateStr}
-                    max={maxDateStr}
+                    min={todayDateStr || undefined}
+                    max={maxDateStr || undefined}
                     onChange={(e) => setFormDate(e.target.value)}
                     required
                   />

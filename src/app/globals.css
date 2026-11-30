@@ -231,19 +231,23 @@ select {
   margin: 18px auto 0;
   padding: 0 16px;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
 
 .planner-column,
 .showings-column {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
 .card {
+  min-width: 0;
+  max-width: 100%;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -538,10 +542,14 @@ select {
 
 /* 7-Day Outlook Strip/Grid */
 .week-grid {
+  width: 100%;
+  max-width: 100%;
   display: grid;
-  grid-template-columns: repeat(7, minmax(145px, 1fr));
+  grid-template-columns: repeat(7, minmax(138px, 1fr));
   gap: 10px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
   padding-bottom: 4px;
 }
 
@@ -629,11 +637,12 @@ select {
 
 .form-row-2 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 
 .form-field {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -647,6 +656,8 @@ select {
 
 .form-field input,
 .form-field select {
+  width: 100%;
+  min-width: 0;
   min-height: 44px;
   padding: 9px 11px;
   border-radius: var(--radius-sm);
